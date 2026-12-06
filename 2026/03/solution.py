@@ -1,10 +1,13 @@
+# It's slow but it works
 with open('input.txt') as data:
     part1 = 0
     part2 = 0
     row = 0
     col = 0
+    tree_num = 0
     tree_coords = []
 
+    # Searches the data for trees and saves their coordinates to tree_coords
     for area in data:
         col = 0
         for tree in area:
@@ -13,30 +16,24 @@ with open('input.txt') as data:
             col += 1
         row += 1
 
-    for tree1 in range(len(tree_coords)):
-        x1 = tree_coords[tree1]
-        for tree2 in range(len(tree_coords)):
-            x2 = tree_coords[tree2]
-            if x1 <= x2:
-                pass
-            elif x1[0] == x2[0]:
-                side1 = x1[1] - x2[1]
-                for tree3 in range(len(tree_coords)):
-                    x3 = tree_coords[tree3]
-                    if x1 == x3 or x2 == x3:
-                        pass
-                    elif x1[1] == x3[1]:
-                        side2 = x1[0] - x3[0]
-                        if side1 == side2:
-                            for tree4 in range(len(tree_coords)):
-                                x4 = tree_coords[tree4]
-                                if x1 == x4 or x2 == x4 or x3 == x4:
-                                    pass
-                                elif x2[1] == x4[1] and x3[0] == x4[0]:
-                                    side3 = x2[0] - x4[0]
-                                    if side1 == side2 == side3:
-                                        #print(f"SQUARE!!! {x1}, {x2}, {x3}, {x4}")
-                                        part1 += 1
+    for tree in tree_coords:
+        for tree2 in range(tree_num + 1, len(tree_coords)):
+            tree2 = tree_coords[tree2]
+            x_distance = tree2[0] - tree[0]     # Calculates the horizontal distance between the two trees
+            y_distance = tree2[1] - tree[1]     # Calculates the vertical distance between the two trees
+            if tree[0] == tree2[0]:             # If the x value is the same it can be a straight square
+                # Checks if there are two trees to complete the square
+                if (tree[0] + y_distance, tree[1]) in tree_coords and (tree2[0] + y_distance, tree2[1]) in tree_coords:
+                    part1 += 1
+                    part2 += 1
+            # Distances have to be positive since the other values have already been calculated
+            # The x values cannot be the same since it would then be a straight square, not diagonal
+            # This one checks if there are two more squares in the same direction dagonal to complete a square
+            elif (x_distance > 0 and y_distance > 0 and tree[0] != tree2[0]
+                    and (tree[0] + y_distance, tree[1] - x_distance) in tree_coords
+                    and (tree2[0] + y_distance, tree2[1] - x_distance) in tree_coords):
+                part2 += 1
+        tree_num += 1   # Keeps track of the index value of trees
 
     print(f"Part 1: {part1}")
     print(f"Part 2: {part2}")
